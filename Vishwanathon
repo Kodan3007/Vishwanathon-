@@ -1,0 +1,97 @@
+# Har Har Mahadev!
+# Shiva Linga border pattern in Python (ASCII art)
+# Adjust SIZE to make it bigger or smaller.
+
+import math
+
+def shiva_linga_border(SIZE=12, ch="*"):
+    """
+    Prints a Shiva Linga-like border pattern using 'ch'.
+    SIZE controls overall scale (recommended: 8..20).
+    """
+    n = max(6, int(SIZE))
+
+    # Overall canvas width — wide enough for dome + base + spout
+    width = 4 * n + 7
+    center = width // 2
+
+    rows = []
+
+    def blank_row():
+        return [" "] * width
+
+    def put(x, y_ch):
+        x = int(x)
+        if 0 <= x < width:
+            row[x] = y_ch
+
+    # --- 1) Dome (semi-ellipse border) ---
+    # y goes downward; topmost row = 0
+    dome_h = n
+    for y in range(dome_h):
+        # Semi-ellipse: (x/n)^2 + (y/n)^2 = 1
+        # Use midpoint-of-row for smoother curvature
+        yy = (y + 0.5) / n
+        if yy >= 1:
+            w = 0
+        else:
+            w = int(round(n * math.sqrt(1 - yy * yy)))
+
+        row = blank_row()
+        left = center - w
+        right = center + w
+        if left == right:
+            put(left, ch)
+        else:
+            put(left, ch)
+            put(right, ch)
+        rows.append("".join(row))
+
+    # --- 2) Neck (vertical rectangle border) ---
+    neck_h = n // 2 + 2
+    neck_half_w = max(2, n // 3 + 1)
+    left = center - neck_half_w
+    right = center + neck_half_w
+    for i in range(neck_h):
+        row = blank_row()
+        put(left, ch)
+        put(right, ch)
+        rows.append("".join(row))
+
+    # --- 3) Base/Peetham (wide rectangle border) ---
+    base_h = n // 2 + 3
+    base_half_w = n + (n // 3)
+    base_left = center - base_half_w
+    base_right = center + base_half_w
+
+    for i in range(base_h):
+        row = blank_row()
+        if i == 0 or i == base_h - 1:
+            # top/bottom edges
+            for x in range(base_left, base_right + 1):
+                put(x, ch)
+        else:
+            put(base_left, ch)
+            put(base_right, ch)
+        rows.append("".join(row))
+
+    # --- 4) Spout (short horizontal projection from right upper base edge) ---
+    spout_len = max(3, n // 2 + 1)
+    spout_y = dome_h + neck_h + 1  # near the top of the base
+    if 0 <= spout_y < len(rows):
+        # Convert the targeted row to a list to edit
+        sp_row = list(rows[spout_y])
+        start = base_right + 1
+        end = start + spout_len
+        # Draw a thin horizontal spout
+        for x in range(start, min(end, width)):
+            sp_row[x] = ch
+        rows[spout_y] = "".join(sp_row)
+
+    # Print all rows, trimming rightmost spaces for neatness
+    for line in rows:
+        print(line.rstrip())
+
+if __name__ == "__main__":
+    # Try different sizes like 10, 12, 16 for variation
+    shiva_linga_border(SIZE=12, ch="*")
